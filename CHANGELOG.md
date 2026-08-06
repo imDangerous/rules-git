@@ -2,6 +2,10 @@
 
 [Keep a Changelog](https://keepachangelog.com) 형식. 설치: `curl -fsSL https://github.com/imDangerous/claude-code-extensions/releases/latest/download/install.mjs | node`
 
+## [2.6.2] — 2026-08-06 — git.md 코드블록 언어 지정 (markdownlint MD040)
+### Fixed
+- **`rules/git.md` fenced code block 언어 미지정** — 변환 예시 블록에 `text` 언어 식별자 추가(MD040 경고 해소, CodeRabbit 리뷰 반영).
+
 ## [2.6.1] — 2026-08-06 — git.md 룰 sentinel 누락 수정
 ### Fixed
 - **`update --force` 미지원** — update가 FOREIGN(sentinel 없는) 파일을 복원할 수단이 없어 sentinel 누락 문서가 영구 스킵되던 문제. `--force` 지원(덮어쓰기 전 `.ccx-bak` 백업).
