@@ -1,11 +1,14 @@
 # ccx — 작업 핸드오프 (다음 세션용)
 
-> 갱신 2026-06-20. 로컬 `/Users/link/Workspace/claude-code-extensions` · 리모트 `imDangerous/claude-code-extensions`.
+> 갱신 2026-08-06. 로컬 `/Users/link/Workspace/claude-code-extensions` · 리모트 `imDangerous/claude-code-extensions`.
 > 릴리스 이력 = `CHANGELOG.md`. 설계 시각화 = `docs/architecture.html`. 사용법 = `README.md`. 확장 계획 = `docs/plans/2026-06-19-packs-expansion.md`.
 > (세션별 상세 로그는 git history + CHANGELOG 참조 — 이 문서는 현재 상태 + 불변 설계 결정만.)
 
-## 현재 상태 — ✅ v2.4.0 (`releases/latest`) · 이전 v2.2.1
-- **v2.4.0(로컬)**: `HANDOFF.md` **srs-gate 예외**(승인 없이 편집 — 게이트 마찰로 핸드오프가 드리프트하던 문제 해소) + **완료(done) 절차에 HANDOFF 갱신** 명문화(룰/스킬/템플릿). SRS 원장(per-task) ↔ HANDOFF(한눈 현재상태) 역할 구분. (이 항목 자체가 그 관행의 첫 적용.)
+## 현재 상태 — ✅ v2.6.0 (`releases/latest`) · 이전 v2.5.2
+- **v2.6.0**: **커밋/PR 규약 디커플링 + 게이트 계층 강화**(core/git·js/git-hooks). 커밋 형식 `type: <gitmoji> 제목`(타입 유지 + 이모지 삽입, 작성자 지정 이모지·scope·breaking 보존), **커밋 헤더에서 티켓 제거 → 티켓은 PR 제목 전용**(squash 머지 기준 추적 단위 = PR). PR 제목은 신규 `commitlint.pr.cjs`(`[PREFIX-n] gitmoji 제목`)로 분리 검사. 신규 훅 `.husky/pre-commit`(lint-staged) · `.husky/pre-push`(typecheck·test) + `commitMsgCiCheck` 기본 켜짐(`--no-commit-ci`로 off). `rules/git.md`에 게이트 계층(pre-commit/commit-msg/pre-push/CI) 문서화. 테스트 **19**, 빌드·테스트 green.
+  - ✅ **릴리스 완료** — `main` push + `v2.6.0` 태그 → Release·CI 워크플로 success, `releases/latest`=v2.6.0(bundle.mjs·install.mjs), 릴리스 노트=CHANGELOG 2.6.0 섹션. 로컬 글로벌 ccx 2.5.2 → **2.6.0 동기화 완료**.
+- v2.5.x: qa-reviewer 개선 + `web/qa-reviewer-web` 신규(2.5.0), commit-standards CI 수정(2.5.1·2.5.2).
+- **v2.4.0**: `HANDOFF.md` **srs-gate 예외**(승인 없이 편집 — 게이트 마찰로 핸드오프가 드리프트하던 문제 해소) + **완료(done) 절차에 HANDOFF 갱신** 명문화(룰/스킬/템플릿). SRS 원장(per-task) ↔ HANDOFF(한눈 현재상태) 역할 구분. (이 항목 자체가 그 관행의 첫 적용.)
 - **v2.3.0(로컬)**: `core/srs-gate` **검수 게이트(review-gate, Stop 훅)** — srs-gate(작업 전 spec)의 **대칭 짝**, 개발 후 평가자 검수 강제. active SRS 가 `status: done` 인데 검수 PASS 기록(`specs/.reviews/<SRS>.json`)이 없으면 세션 종료 차단(구현 중·우회는 통과). `srs-review.mjs` 기록 헬퍼 · settings `Stop`(_ccx) · 룰/스킬/템플릿 동반(`enabledIf: srsGate`). + **commitlint `subject-case` 완화** `[2,'never',['upper-case']]`(대문자 시작 제목 허용, SHOUTING만 차단). + **SRS 자리표시자 규약**(`<...>`=placeholder 전용, 리터럴은 `{...}`). 테스트 **17**(+review-gate 런타임), 빌드·테스트 green.
   - ✅ **릴리스 완료** — `main` push + `v2.4.0` 태그 → Release 워크플로 success, `releases/latest`=v2.4.0(bundle.mjs·install.mjs). CI green. 로컬 글로벌 ccx 도 v2.4.0 동기화.
 - ov-fe-edocument 반영 완료: v2.3.0 review-gate 로컬 선반영(commit 1b05072) → **v2.4.0 ccx 정식 반영으로 일원화**(SRS 0006, `core srs-gate update`+`js git-hooks update`). 로컬 수기 hook→ccx 관리본, settings Stop 중복 제거, CLAUDE.md 축약. doctor 정상.
@@ -42,7 +45,7 @@
 - RN 원본 참조: `~/Workspace/Link/github/react-native-fsd-agent-template/.claude/`.
 
 ## 운영
-- **테스트**: `npm test`(build + node:test, `test/cli.test.mjs` 16개). CI=`ci.yml`(push/PR).
+- **테스트**: `npm test`(build + node:test, `test/cli.test.mjs` 19개). CI=`ci.yml`(push/PR).
 - **릴리스(패치)**: ① `package.json`+`README.md`+`src/install.mjs` 핀 bump → `node build.mjs` → 커밋 → `git tag -a vX.Y.Z` ② imDangerous로 push ③ `gh release edit vX.Y.Z --notes-file <md>` ④ 검증 `curl …/latest/… | node` → `ccx version`.
   ```
   gh auth switch --user imDangerous
