@@ -2,6 +2,11 @@
 
 [Keep a Changelog](https://keepachangelog.com) 형식. 설치: `curl -fsSL https://github.com/imDangerous/claude-code-extensions/releases/latest/download/install.mjs | node`
 
+## [2.6.1] — 2026-08-06 — git.md 룰 sentinel 누락 수정
+### Fixed
+- **`update --force` 미지원** — update가 FOREIGN(sentinel 없는) 파일을 복원할 수단이 없어 sentinel 누락 문서가 영구 스킵되던 문제. `--force` 지원(덮어쓰기 전 `.ccx-bak` 백업).
+- **`rules/git.md` 색인 누락** — 룰 문서에 `<!-- Managed by ccx -->` sentinel이 없어 `ccx apply`가 CLAUDE.md 상세 색인에서 git.md를 제외하던 문제(rules 문서 중 유일한 누락). sentinel 추가로 색인 복원.
+
 ## [2.6.0] — 2026-08-06 — 커밋/PR 규약 디커플링 + 게이트 계층 강화 (git-hooks)
 ### Changed
 - **커밋 형식 전환: `type: <gitmoji> 제목`** — 기존 `[TICKET] gitmoji 제목`(타입 제거·티켓 강제)에서 **타입 유지 + 이모지 삽입** 형식으로. prepare-commit-msg 훅이 `feat: 제목` → `feat: ✨ 제목`으로 변환하며, 작성자가 직접 고른 이모지(`chore: 🙈 …`)는 존중하고 scope/breaking(`feat(api)!:`)을 보존한다.

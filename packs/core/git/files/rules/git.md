@@ -1,3 +1,5 @@
+<!-- Managed by ccx -->
+
 # Git 커밋/PR 규약 (ccx 관리)
 
 > **커밋 컨벤션은 전 스택 공통**(`core/git`). husky/commitlint/스크립트/CI 워크플로 **구현은 Node 전용 `js/git-hooks`** 모듈이 배포한다(JVM 등 비-Node 스택은 컨벤션만 적용, 훅은 스택 도구로).

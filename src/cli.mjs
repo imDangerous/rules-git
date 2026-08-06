@@ -365,7 +365,8 @@ function cmdGeneric(root, packName, cmd, args) {
     for (const { m, id, pk } of targetList) for (const t of activeTargets(m.manifest, cfg)) {
       const r = render(t, m.files, cfg, pm, id), st = classify(root, t, r, id);
       if (st === 'IDENTICAL' || st === 'KEEP') continue;
-      if (st === 'FOREIGN') { c.warn(`${t.dest} — 외부 내용 스킵`); continue; }
+      // FOREIGN(sentinel 없음/외부 내용)은 기본 스킵 — --force 로 관리 내용으로 복원(백업 .ccx-bak 생성).
+      if (st === 'FOREIGN' && !args.flags.force) { c.warn(`${t.dest} — 외부 내용 스킵(--force 로 복원)`); continue; }
       writeTarget(root, t, r, st, id); c.ok(`${t.dest} (${pk})`);
     }
     c.ok('update 완료'); return 0;
