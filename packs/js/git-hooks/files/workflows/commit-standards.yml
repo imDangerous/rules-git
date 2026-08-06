@@ -28,7 +28,8 @@ jobs:
       - name: Lint PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s' "$PR_TITLE" | ./node_modules/.bin/commitlint
+        # PR 제목은 커밋과 규칙이 다르다(`[TICKET-n] gitmoji 제목`) → 전용 config 사용.
+        run: printf '%s' "$PR_TITLE" | ./node_modules/.bin/commitlint --config commitlint.pr.cjs
   # >>> ccx: commit-messages (optional) >>>
   commit-messages:
     runs-on: ubuntu-latest

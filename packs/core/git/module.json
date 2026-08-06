@@ -4,8 +4,8 @@
   "deps": [],
   "husky": false,
   "questions": [
-    { "key": "ticketPrefix", "type": "string", "default": "", "prompt": "티켓 prefix (없으면 Enter)", "flag": "ticket", "validate": "^[A-Za-z0-9]*$", "validateHint": "영문/숫자만 (예: RP) — 정규식 메타문자 불가" },
-    { "key": "ticketRequired", "type": "bool", "default": false, "prompt": "티켓 필수?", "flag": "ticket-required" }
+    { "key": "ticketPrefix", "type": "string", "default": "", "prompt": "티켓 prefix — PR 제목·브랜치 전용, 커밋엔 안 붙음 (없으면 Enter)", "flag": "ticket", "validate": "^[A-Za-z0-9]*$", "validateHint": "영문/숫자만 (예: RP) — 정규식 메타문자 불가" },
+    { "key": "ticketRequired", "type": "bool", "default": false, "prompt": "PR 제목에 티켓 필수?", "flag": "ticket-required" }
   ],
   "targets": [
     { "src": "rules/git.md", "dest": ".claude/rules/git.md", "kind": "doc" }

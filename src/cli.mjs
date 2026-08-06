@@ -91,6 +91,8 @@ const ciInstall = (pm) => ({ pnpm: 'pnpm install --frozen-lockfile --ignore-scri
 const execPrefix = (pm) => ({ pnpm: 'pnpm exec', npm: 'npm exec', yarn: 'yarn', bun: 'bunx' })[pm];
 // PM별 로컬 bin 실행 — Yarn PnP/pnpm에서 ./node_modules/.bin 경로가 깨지므로 PM 런처 경유.
 const binRun = (pm, bin) => ({ pnpm: `pnpm exec ${bin}`, npm: `npx --no-install ${bin}`, yarn: `yarn ${bin}`, bun: `bunx ${bin}` })[pm];
+// PM별 package.json script 실행 프리픽스 (예: `<runPrefix> typecheck`).
+const runPrefix = (pm) => ({ pnpm: 'pnpm run', npm: 'npm run', yarn: 'yarn run', bun: 'bun run' })[pm];
 
 // ── pack/config ───────────────────────────────────────────────────
 function resolvePacks(name, seen = new Set(), order = []) {
@@ -121,7 +123,7 @@ const resolvePM = (cfg, root) => (cfg.packageManager && cfg.packageManager !== '
 function render(t, files, cfg, pm, id) {
   id = t.blockId || id; // 훅 블록 마커 id 고정(모듈 이동 후 마이그레이션) — 예: js/git-hooks가 core/git 블록 유지
   let s = files[t.src].replaceAll('__CCX_ID__', id);
-  if (t.placeholders) for (const [ph, v] of Object.entries(t.placeholders)) s = s.replaceAll(ph, v === '@ciInstall' ? ciInstall(pm) : typeof v === 'string' && v.startsWith('@bin:') ? binRun(pm, v.slice(5)) : v);
+  if (t.placeholders) for (const [ph, v] of Object.entries(t.placeholders)) s = s.replaceAll(ph, v === '@ciInstall' ? ciInstall(pm) : v === '@run' ? runPrefix(pm) : typeof v === 'string' && v.startsWith('@bin:') ? binRun(pm, v.slice(5)) : v);
   if (t.blocks) for (const b of t.blocks) {
     if (b.equals !== undefined ? cfg[b.enabledIf] === b.equals : cfg[b.enabledIf]) continue;
     const L = s.split('\n');

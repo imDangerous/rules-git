@@ -1,18 +1,22 @@
 {
   "name": "git-hooks",
-  "deps": ["@commitlint/cli", "@commitlint/config-conventional", "husky"],
+  "deps": ["@commitlint/cli", "@commitlint/config-conventional", "husky", "lint-staged"],
   "husky": true,
   "questions": [
     { "key": "packageManager", "type": "string", "default": "auto", "prompt": "패키지 매니저 (auto/pnpm/npm/yarn/bun)", "flag": "pm" },
     { "key": "prTitleCheck", "type": "bool", "default": true, "prompt": "PR 제목 CI 켤까?", "flag": "no-pr-title", "flagInverts": true },
-    { "key": "commitMsgCiCheck", "type": "bool", "default": false, "prompt": "CI에서 커밋 메시지도 검사?", "flag": "commit-ci" }
+    { "key": "commitMsgCiCheck", "type": "bool", "default": true, "prompt": "CI에서 커밋 메시지도 검사?", "flag": "no-commit-ci", "flagInverts": true }
   ],
   "targets": [
     { "src": "scripts/git/gitmoji-map.cjs", "dest": ".claude/extends/core/git/gitmoji-map.cjs", "kind": "static" },
     { "src": "scripts/git/gitmoji-commit.cjs", "dest": ".claude/extends/core/git/gitmoji-commit.cjs", "kind": "static", "exec": true },
     { "src": "commitlint.config.cjs", "dest": "commitlint.config.cjs", "kind": "static" },
+    { "src": "commitlint.pr.cjs", "dest": "commitlint.pr.cjs", "kind": "static" },
+    { "src": "lint-staged.config.mjs", "dest": "lint-staged.config.mjs", "kind": "static" },
+    { "src": "husky/pre-commit", "dest": ".husky/pre-commit", "kind": "hook", "blockId": "core/git", "soleOwner": true, "placeholders": { "__LINT_STAGED__": "@bin:lint-staged" } },
     { "src": "husky/prepare-commit-msg", "dest": ".husky/prepare-commit-msg", "kind": "hook", "blockId": "core/git", "soleOwner": true },
     { "src": "husky/commit-msg", "dest": ".husky/commit-msg", "kind": "hook", "blockId": "core/git", "soleOwner": true, "placeholders": { "__COMMITLINT__": "@bin:commitlint" } },
+    { "src": "husky/pre-push", "dest": ".husky/pre-push", "kind": "hook", "blockId": "core/git", "soleOwner": true, "placeholders": { "__RUN__": "@run" } },
     {
       "src": "workflows/commit-standards.yml",
       "dest": ".github/workflows/commit-standards.yml",

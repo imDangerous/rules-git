@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# >>> ccx:__CCX_ID__ (managed: do not edit between markers) >>>
+# 타입체크 + 테스트(빠른 로컬 가드 — 무거운 검증은 CI). 실패 시 push 차단.
+# --no-verify 우회 금지(.claude/rules/git.md). 90초 초과 시 CI 이관 검토.
+set -e
+
+has_script() {
+  node -e "const s=(require('./package.json').scripts)||{};process.exit(s['$1']!==undefined?0:1)" 2>/dev/null
+}
+
+if has_script typecheck; then
+  echo "🔎 pre-push: typecheck"
+  __RUN__ typecheck
+fi
+
+if has_script test; then
+  echo "🔎 pre-push: test"
+  __RUN__ test
+fi
+
+echo "✅ pre-push 통과"
+# <<< ccx <<<

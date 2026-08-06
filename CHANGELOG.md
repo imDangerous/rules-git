@@ -2,6 +2,17 @@
 
 [Keep a Changelog](https://keepachangelog.com) 형식. 설치: `curl -fsSL https://github.com/imDangerous/claude-code-extensions/releases/latest/download/install.mjs | node`
 
+## [2.6.0] — 2026-08-06 — 커밋/PR 규약 디커플링 + 게이트 계층 강화 (git-hooks)
+### Changed
+- **커밋 형식 전환: `type: <gitmoji> 제목`** — 기존 `[TICKET] gitmoji 제목`(타입 제거·티켓 강제)에서 **타입 유지 + 이모지 삽입** 형식으로. prepare-commit-msg 훅이 `feat: 제목` → `feat: ✨ 제목`으로 변환하며, 작성자가 직접 고른 이모지(`chore: 🙈 …`)는 존중하고 scope/breaking(`feat(api)!:`)을 보존한다.
+- **커밋 헤더에서 티켓 제거** — `[ABC-12]`는 훅이 벗겨내고 commitlint이 거부. **티켓은 PR 제목 전용**(squash 머지 시 PR 제목이 main 커밋이 되므로 티켓 추적은 PR 단위로 묶임). `ticketPrefix`/`ticketRequired`의 의미를 PR 제목·브랜치 전용으로 재정의.
+- **PR 제목 검사 분리** — 신규 `commitlint.pr.cjs`(`[PREFIX-n] gitmoji 제목`, 표준 gitmoji 11종)를 배포하고 `commit-standards.yml`의 pr-title 잡이 `--config commitlint.pr.cjs`로 검사. 커밋과 PR이 서로 다른 규칙을 갖는다.
+- **`commitMsgCiCheck` 기본 켜짐** — PR 범위 전체 커밋을 CI에서 commitlint 검사(위반 시 CI 실패). 끄려면 `--no-commit-ci`.
+### Added
+- **`.husky/pre-commit`** — lint-staged(신규 dep)로 변경(staged) 파일만 Biome lint+format. 실패 시 커밋 차단. `lint-staged.config.mjs` 동반 배포.
+- **`.husky/pre-push`** — `typecheck`·`test` 스크립트 존재 시 실행(90초 이내 유지 원칙, 무거운 검증은 CI). 실패 시 push 차단. CLI에 PM별 `@run` placeholder(`pnpm run`/`npm run`/…) 추가.
+- **`rules/git.md` 게이트 계층 문서화** — pre-commit/commit-msg/pre-push/CI 레이어 표 + "로컬은 빠르게, CI는 무겁게" + `--no-verify`·`HUSKY=0` 우회 금지.
+
 ## [2.5.0] — 2026-06-24 — qa-reviewer 개선 + qa-reviewer-web 신규 (web 팩)
 ### Added
 - **`web/qa-reviewer-web`** — 웹 변경분 전용 검수 에이전트(`.claude/agents/qa-reviewer-web.md`). 기본 Hard Threshold에 웹 레이어 추가: `pnpm build`(RSC 경계·server-only 누수), Playwright E2E(UI 변경 감지 시 의무), axe WCAG 2.2 AA, `console` 사용 grep, 도메인 react import grep, RSC `'use client'` 경계 적절성. UI 변경 포함 SRS에서 `qa-reviewer` 대신 사용.

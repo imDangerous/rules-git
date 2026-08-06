@@ -295,3 +295,41 @@ test('static hook 스크립트: Managed by ccx sentinel → update가 갱신(FOR
   assert.match(read(d, '.claude/hooks/srs-gate.mjs'), /PreToolUse/, 'update가 관리 내용으로 복원');
   assert.doesNotMatch(read(d, '.claude/hooks/srs-gate.mjs'), /drifted/, '드리프트 제거');
 });
+
+test('git-hooks v2.6: 게이트 훅 4종 + PR 전용 config + lint-staged 배포', () => {
+  const d = mkproj();
+  ccx(['js', 'init', '--yes', '--no-install'], { dir: d });
+  for (const h of ['pre-commit', 'prepare-commit-msg', 'commit-msg', 'pre-push'])
+    assert.ok(has(d, `.husky/${h}`), `.husky/${h}`);
+  assert.ok(has(d, 'commitlint.pr.cjs'), 'PR 전용 config');
+  assert.ok(has(d, 'lint-staged.config.mjs'), 'lint-staged config');
+  assert.match(read(d, '.husky/pre-commit'), /lint-staged/, 'pre-commit → lint-staged');
+  assert.match(read(d, '.husky/pre-push'), /typecheck/, 'pre-push → typecheck');
+  assert.match(read(d, '.husky/pre-push'), /test/, 'pre-push → test');
+  assert.doesNotMatch(read(d, '.husky/pre-push'), /__RUN__/, 'placeholder 치환됨');
+  const wf = read(d, '.github/workflows/commit-standards.yml');
+  assert.match(wf, /commitlint\.pr\.cjs/, 'PR title 은 전용 config');
+  assert.match(wf, /commit-messages/, '커밋 메시지 CI 기본 켜짐');
+});
+
+test('gitmoji-commit v2.6: 타입 유지 + 이모지 삽입 + 티켓 제거', () => {
+  const d = mkproj();
+  ccx(['js', 'init', '--yes', '--no-install'], { dir: d });
+  // gitmoji-map 이 require 하는 config-conventional 스텁(테스트는 --no-install)
+  const stub = join(d, 'node_modules', '@commitlint', 'config-conventional');
+  mkdirSync(stub, { recursive: true });
+  writeFileSync(join(stub, 'package.json'), JSON.stringify({ name: '@commitlint/config-conventional', version: '0.0.0', main: 'index.js' }));
+  writeFileSync(join(stub, 'index.js'),
+    "module.exports={rules:{'type-enum':[2,'always',['build','chore','ci','docs','feat','fix','perf','refactor','revert','style','test']]}};");
+  const run = (msg) => {
+    const mp = join(d, 'MSG');
+    writeFileSync(mp, `${msg}\n`);
+    execFileSync('node', [join(d, '.claude/extends/core/git/gitmoji-commit.cjs'), mp], { cwd: d, stdio: 'pipe' });
+    return readFileSync(mp, 'utf8').split('\n')[0];
+  };
+  assert.equal(run('feat: 로그인 화면 추가'), 'feat: ✨ 로그인 화면 추가', '타입 유지 + 이모지 삽입');
+  assert.equal(run('[OV-78] feat: 제목'), 'feat: ✨ 제목', '커밋 헤더 티켓 제거');
+  assert.equal(run('chore: 🙈 스크린샷 무시'), 'chore: 🙈 스크린샷 무시', '직접 고른 이모지 존중');
+  assert.equal(run('feat(api)!: 스코프 유지'), 'feat(api)!: ✨ 스코프 유지', 'scope/breaking 보존');
+  assert.equal(run('Merge branch main'), 'Merge branch main', 'merge 커밋 무변환');
+});
